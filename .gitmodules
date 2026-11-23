@@ -1,3 +1,6 @@
 [submodule "third_party/teensy-cores"]
 	path = third_party/teensy-cores
 	url = https://github.com/PaulStoffregen/cores.git
+[submodule "third_party/racetrack-database"]
+	path = third_party/racetrack-database
+	url = https://github.com/TUMFTM/racetrack-database.git
