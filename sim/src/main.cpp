@@ -1,32 +1,37 @@
+#include "hil/geometry.hpp"
 #include "hil/pure_pursuit.hpp"
-#include "hil/track.hpp"
+#include "hil/tumftm_track.hpp"
 #include "hil/vehicle.hpp"
 
 #include <cmath>
+#include <cstddef>
+#include <exception>
 #include <format>
 #include <fstream>
 #include <iostream>
-#include <numbers>
 #include <vector>
 
+// Usage: hil_sim <input track> <output track.csv> > run.csv
+// Reads a track in the TUM FTM racetrack-database format, drives one lap with
+// pure pursuit, writes the track as x,y to the second file and the run to stdout.
 int main(int argc, char* argv[])
 {
-    if (argc != 2) {
-        std::cerr << "usage: hil_sim <track.csv>\n";
+    if (argc != 3) {
+        std::cerr << "usage: hil_sim <input track> <output track.csv>\n";
         return 1;
     }
 
-    const double dt = 0.01;
-    const double duration = 20.0;
-    const double lookahead = 0.5;
-    const hil::VehicleParams params{.wheelbase = 0.25, .max_steering = 0.5};
+    std::vector<hil::Point> track;
+    try {
+        track = hil::tumftm::load_track(argv[1]);
+    } catch (const std::exception& e) {
+        std::cerr << "cannot load track: " << e.what() << '\n';
+        return 1;
+    }
 
-    std::vector<hil::Point> track(200);
-    hil::fill_circle(track, hil::Point{.x = 0.0, .y = 0.0}, 2.0);
-
-    std::ofstream track_file(argv[1]);
+    std::ofstream track_file(argv[2]);
     if (!track_file) {
-        std::cerr << "cannot open " << argv[1] << '\n';
+        std::cerr << "cannot open " << argv[2] << '\n';
         return 1;
     }
     track_file << "x,y\n";
@@ -34,11 +39,25 @@ int main(int argc, char* argv[])
         track_file << std::format("{},{}\n", p.x, p.y);
     }
 
-    /* Start 0.5 m inside the track at point 0, pointing along it (counterclockwise at point 0 means straight up).
-    The offset makes the controller visibly pull the car onto the track.
-    */
-    hil::VehicleState state{.x = track[0].x - 0.5, .y = track[0].y,
-                            .heading = std::numbers::pi / 2.0, .speed = 1.0};
+    // Full-size car on a real circuit.
+    const hil::VehicleParams params{.wheelbase = 3.0, .max_steering = 0.5};
+    const double speed = 15.0;
+    const double lookahead = 15.0;
+    const double dt = 0.01;
+
+    // Drive exactly one lap: the closed track length, including the segment from
+    // the last point back to the first, divided by the speed.
+    double lap_length = 0.0;
+    for (std::size_t i = 0; i < track.size(); ++i) {
+        lap_length += hil::distance(track[i], track[(i + 1) % track.size()]);
+    }
+    const double duration = lap_length / speed;
+
+    // Start on point 0, pointing along the first segment.
+    hil::VehicleState state{.x = track[0].x,
+                            .y = track[0].y,
+                            .heading = std::atan2(track[1].y - track[0].y, track[1].x - track[0].x),
+                            .speed = speed};
 
     std::cout << "t,x,y,heading,speed,steering\n";
     const long steps = std::lround(duration / dt);
