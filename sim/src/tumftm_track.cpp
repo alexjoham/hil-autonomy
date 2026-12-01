@@ -36,8 +36,8 @@ std::vector<hil::Point> hil::tumftm::parse_track(std::istream& in)
             throw std::runtime_error(std::format("line {}: expected at least x,y but found '{}'", line_number, line));
         }
         const std::size_t second = line.find(',', first + 1);
-        double x = parse_number(line.substr(0, first), line_number);
-        double y = parse_number(line.substr(first + 1, second - first - 1), line_number);
+        const double x = parse_number(line.substr(0, first), line_number);
+        const double y = parse_number(line.substr(first + 1, second - first - 1), line_number);
         points.push_back(hil::Point{.x = x, .y = y});
     }
     if (points.empty()) {

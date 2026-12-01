@@ -29,6 +29,11 @@ int main(int argc, char* argv[])
         return 1;
     }
 
+    if (track.size() < 2) {
+        std::cerr << "track needs at least 2 points\n";
+        return 1;
+    }
+
     std::ofstream track_file(argv[2]);
     if (!track_file) {
         std::cerr << "cannot open " << argv[2] << '\n';
