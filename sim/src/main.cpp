@@ -71,6 +71,6 @@ int main(int argc, char* argv[])
         const double steering = hil::pure_pursuit(state, track, params, lookahead);
         std::cout << std::format("{},{},{},{},{},{}\n", t, state.x, state.y, state.heading, state.speed, steering);
 
-        state = hil::step_euler(state, hil::VehicleInput{.steering = steering}, params, dt);
+        state = hil::step_rk4(state, hil::VehicleInput{.steering = steering}, params, dt);
     }
 }
