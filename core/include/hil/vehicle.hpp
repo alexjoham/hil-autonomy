@@ -42,4 +42,11 @@ namespace hil {
      * @returns the new state, stored in a VehicleState
      */
     VehicleState step_euler(const VehicleState& s, const VehicleInput& u, const VehicleParams& p, double dt);
+
+    /**
+     * Advances the state by dt with the classic fourth-order Runge-Kutta method.
+     * The input is held constant during the step. Heading is wrapped into [-pi, pi).
+     * Preconditions as for derivative.
+     */
+    [[nodiscard]] VehicleState step_rk4(const VehicleState& s, const VehicleInput& u, const VehicleParams& p, double dt);
 }
