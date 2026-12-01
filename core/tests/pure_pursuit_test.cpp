@@ -112,10 +112,10 @@ TEST(PurePursuit, TrackShorterThanLookaheadStaysFinite)
     EXPECT_LE(std::abs(steering), car.max_steering);
 }
 
-/* With the target exactly behind, alpha is +-pi, sin(alpha) is 0, and pure pursuit steers straight away from the track
-Remove DISABLED_ once pure_pursuit steers at full lock for targets behind the car.
+/* 
+With the target exactly behind, alpha is +-pi, sin(alpha) is 0, and pure pursuit steers straight away from the track.
 */
-TEST(PurePursuit, DISABLED_TargetBehindSteersFullLock)
+TEST(PurePursuit, TargetBehindSteersFullLock)
 {
     const auto track = straight_line(0.0);
     const hil::VehicleState facing_away{.x = 0.0, .y = 0.0, .heading = std::numbers::pi};

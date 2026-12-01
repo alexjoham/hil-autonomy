@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <numbers>
 
 
 double hil::pure_pursuit(const VehicleState& state, std::span<const Point> track, const VehicleParams& params, double lookahead) {
@@ -21,6 +22,9 @@ double hil::pure_pursuit(const VehicleState& state, std::span<const Point> track
         }
     }
     const double alpha = wrap_angle(std::atan2(target.y - state.y, target.x - state.x) - state.heading);
+    if (std::abs(alpha) > std::numbers::pi / 2.0) {
+        return alpha > 0.0 ? params.max_steering : -params.max_steering;
+    }
     const double steering = std::clamp(std::atan(2.0 * params.wheelbase * std::sin(alpha) / lookahead), -params.max_steering, params.max_steering);
 
     return steering;
