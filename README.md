@@ -12,19 +12,27 @@ Host build with tests (GCC or Clang):
 cmake --workflow --preset debug
 ```
 
+## Tracks
+
+Tracks come from the [TUMFTM racetrack-database](https://github.com/TUMFTM/racetrack-database), included as a git submodule in `third_party/racetrack-database`. Fetch it with:
+
+```
+git submodule update --init third_party/racetrack-database
+```
+
 ## Simulation
 
-To run the simulation call:
+To run the simulation, pass a track from the database and an output path for the parsed track centerline:
 ```
-./build/debug/sim/hil_sim track.csv > run.csv
+./build/debug/sim/hil_sim third_party/racetrack-database/tracks/Spielberg.csv track.csv > run.csv
 ```
 
-This then creates a file `run.csv`. To plot the simulation run:
+This writes the parsed track to `track.csv` and the simulation run to `run.csv`. To plot the run:
 
 ```
 python3 tools/plot_run.py run.csv track.csv run.png
 ```
 
-This then creates the file `run.png` that visualizes the run in a png.
+This creates `run.png`, which visualizes the driven path on the track.
 
 Teensy 4.1 build: see [docs/teensy-toolchain.md](docs/teensy-toolchain.md).
